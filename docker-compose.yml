@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  translation-analyzer:
+    build: .
+    image: translation-analyzer:latest
+    container_name: translation_analyzer
+    
+    volumes:
+      # 挂载数据目录
+      - ./data:/app/data
+      # 挂载输出目录
+      - ./output:/app/output
+      # 挂载模型缓存（避免重复下载）
+      - ./models:/root/.cache/huggingface
+    
+    environment:
+      # Hugging Face镜像（可选，加速下载）
+      - HF_ENDPOINT=https://hf-mirror.com
+      # 数据文件路径
+      - CSV_PATH=/app/data/翻译.csv
+      - TARGET_COLUMN=ai_request_content
+    
+    # 资源限制
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 8G
+        reservations:
+          memory: 4G
+    
+    # 重启策略
+    restart: "no"
+    
+    # 命令（可以覆盖Dockerfile中的CMD）
+    # command: python main.py
+
+# 使用方法：
+# 1. 将数据文件放入 data/ 目录
+# 2. docker-compose up
+# 3. 结果在 output/ 目录
